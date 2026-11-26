@@ -237,7 +237,7 @@
       </form>
     </div>
 
-    <!-- PESAN SUKSES SETELAH SUBMIT (ESTIMASI 2 MINGGU) -->
+    <!-- PESAN SUKSES SETELAH SUBMIT -->
     <div id="successCard" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 text-center hidden">
       <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">
         <i class="fa-solid fa-circle-check"></i>
@@ -260,7 +260,7 @@
 
   </main>
 
-  <!-- MODAL ADMIN TERKUNCI (SEVERLESS VERIFICATION) -->
+  <!-- MODAL ADMIN TERKUNCI -->
   <div id="adminModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden px-4">
     <div class="bg-white rounded-2xl shadow-xl w-full max-w-3xl overflow-hidden border border-slate-200">
       
@@ -295,7 +295,7 @@
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-4">
           <div>
             <h4 class="font-bold text-slate-800 text-sm">Daftar Data Nasabah Masuk (<span id="totalEntry">0</span>)</h4>
-            <p class="text-xs text-slate-500">Data terkumpul dari pengisian form customer.</p>
+            <p class="text-xs text-slate-500">Data terkumpul langsung dari Google Sheets.</p>
           </div>
           <button onclick="exportToExcel()" class="w-full md:w-auto px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg shadow transition-all flex items-center justify-center gap-2">
             <i class="fa-solid fa-file-excel text-base"></i> Unduh File Excel (.xlsx)
@@ -312,12 +312,11 @@
                 <th class="px-3 py-2">TTL</th>
                 <th class="px-3 py-2">No HP</th>
                 <th class="px-3 py-2">Email</th>
-                <th class="px-3 py-2 text-center">Aksi</th>
               </tr>
             </thead>
             <tbody id="tableBody" class="divide-y">
               <tr id="emptyRow">
-                <td colspan="7" class="text-center py-6 text-slate-400">Belum ada data nasabah yang masuk.</td>
+                <td colspan="6" class="text-center py-6 text-slate-400">Belum ada data nasabah yang masuk.</td>
               </tr>
             </tbody>
           </table>
@@ -346,6 +345,9 @@
   </footer>
 
   <script>
+    // PASTE URL WEB APP GOOGLE SCRIPT ANDA DI SINI
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwsq2TDj1WYGD_3gZ1n1nY-WvW6FT9u_J83M1Rqj4s30Cp3trUDAVcvJM3RWr8-BxaD/exec";
+
     let currentPage = 1;
     const totalPages = 4;
     let dataList = [];
@@ -418,8 +420,12 @@
       return val ? String(val).replace(/-/g, '') : '';
     }
 
-    document.getElementById('nasabahForm').addEventListener('submit', function(e) {
+    // Submit Pendaftaran -> Kirim ke Google Sheets
+    document.getElementById('nasabahForm').addEventListener('submit', async function(e) {
       e.preventDefault();
+      const btnSub = document.getElementById('btnSubmit');
+      btnSub.disabled = true;
+      btnSub.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Mengirim...';
 
       const item = {
         noKtp: document.getElementById('noKtp').value || '',
@@ -447,13 +453,24 @@
         npwp: document.getElementById('npwp').value || ''
       };
 
-      dataList.push(item);
-      renderTable();
-      this.reset();
-      
-      document.getElementById('formCard').classList.add('hidden');
-      document.getElementById('progressContainer').classList.add('hidden');
-      document.getElementById('successCard').classList.remove('hidden');
+      try {
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(item)
+        });
+
+        this.reset();
+        document.getElementById('formCard').classList.add('hidden');
+        document.getElementById('progressContainer').classList.add('hidden');
+        document.getElementById('successCard').classList.remove('hidden');
+      } catch (err) {
+        alert("Terjadi kesalahan koneksi saat mengirim data.");
+      } finally {
+        btnSub.disabled = false;
+        btnSub.innerHTML = '<i class="fa-solid fa-paper-plane mr-1"></i> Kirim Pendaftaran';
+      }
     });
 
     function resetCustomerForm() {
@@ -474,7 +491,7 @@
       document.getElementById('passwordError').classList.add('hidden');
     }
 
-    // Panggilan API Serverless Backend Vercel
+    // Login Admin & Ambil Data dari Google Sheets
     async function verifyAdminPassword(e) {
       e.preventDefault();
       const pwd = document.getElementById('adminPasswordInput').value;
@@ -497,6 +514,7 @@
         if (response.ok && result.success) {
           document.getElementById('adminAuthSection').classList.add('hidden');
           document.getElementById('adminContentSection').classList.remove('hidden');
+          fetchDataFromGoogleSheets();
         } else {
           err.innerText = result.message || "Password salah!";
           err.classList.remove('hidden');
@@ -510,6 +528,27 @@
       }
     }
 
+    // Tarik seluruh data dari Google Sheets untuk Admin
+    async function fetchDataFromGoogleSheets() {
+      try {
+        const res = await fetch(GOOGLE_SCRIPT_URL);
+        const rows = await res.json();
+        
+        // Skip baris 0 (header Google Sheet)
+        dataList = rows.slice(1).map(r => ({
+          noKtp: r[0], namaKtp: r[1], tempatId: r[2], tempatLahir: r[3], tglLahir: r[4],
+          jenisKelamin: r[5], statusKawin: r[6], agama: r[7], alamatKtp: r[8], kelurahan: r[9],
+          kecamatan: r[10], dati2: r[11], kodePos: r[12], ibuKandung: r[13], pekerjaan: r[14],
+          tglBekerja: r[15], jabatan: r[16], penghasilan: r[17], rataTrx: r[18], noHp: r[19],
+          email: r[20], consentPromosi: r[21], npwp: r[22]
+        }));
+
+        renderTable();
+      } catch (err) {
+        console.error("Gagal menarik data dari Google Sheets", err);
+      }
+    }
+
     function renderTable() {
       const tbody = document.getElementById('tableBody');
       const totalSpan = document.getElementById('totalEntry');
@@ -518,7 +557,7 @@
       if (!tbody) return;
 
       if (dataList.length === 0) {
-        tbody.innerHTML = `<tr id="emptyRow"><td colspan="7" class="text-center py-6 text-slate-400">Belum ada data nasabah yang masuk.</td></tr>`;
+        tbody.innerHTML = `<tr id="emptyRow"><td colspan="6" class="text-center py-6 text-slate-400">Belum ada data nasabah yang masuk.</td></tr>`;
         return;
       }
 
@@ -530,16 +569,8 @@
           <td class="px-3 py-2 border-b">${item.tempatLahir}, ${item.tglLahir}</td>
           <td class="px-3 py-2 border-b font-mono">${item.noHp}</td>
           <td class="px-3 py-2 border-b">${item.email}</td>
-          <td class="px-3 py-2 border-b text-center">
-            <button onclick="deleteRow(${index})" class="text-red-500 hover:text-red-700 font-bold px-2 py-1"><i class="fa-solid fa-trash"></i></button>
-          </td>
         </tr>
       `).join('');
-    }
-
-    function deleteRow(index) {
-      dataList.splice(index, 1);
-      renderTable();
     }
 
     function exportToExcel() {
