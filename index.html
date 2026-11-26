@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PAYROLL PT KARYA HASIL OPTIMA - Pendaftaran Nasabah</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS CDN (Export to XLSX) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- FontAwesome CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous">
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800 font-sans flex flex-col justify-between">
+
+  <!-- Header -->
+  <header class="bg-red-700 text-white shadow-md">
+    <div class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center">
+      <div class="flex items-center space-x-3">
+        <i class="fa-solid fa-file-invoice-dollar text-2xl"></i>
+        <h1 class="text-xl font-bold tracking-wide">PAYROLL PT KARYA HASIL OPTIMA</h1>
+      </div>
+      <!-- Tombol Admin Terkunci -->
+      <button onclick="openAdminModal()" class="text-xs bg-red-800 hover:bg-red-900 text-red-100 px-3 py-1.5 rounded-lg border border-red-500 font-medium flex items-center gap-1.5 transition-all">
+        <i class="fa-solid fa-lock"></i> Akses Admin
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-4xl mx-auto px-4 py-8 w-full flex-grow">
+    
+    <!-- Step Progress Bar -->
+    <div id="progressContainer" class="mb-8 bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+      <div class="flex items-center justify-between relative">
+        <div class="absolute left-0 top-1/2 transform -translate-y-1/2 w-full h-1 bg-slate-200 -z-0"></div>
+        <div id="line-progress" class="absolute left-0 top-1/2 transform -translate-y-1/2 h-1 bg-red-600 transition-all duration-300 -z-0" style="width: 0%;"></div>
+
+        <div class="relative z-10 flex flex-col items-center">
+          <div id="badge-step-1" class="w-10 h-10 rounded-full bg-red-600 text-white font-bold flex items-center justify-center shadow-md transition-all">1</div>
+          <span class="text-xs font-semibold mt-2 text-slate-700">Identitas</span>
+        </div>
+        <div class="relative z-10 flex flex-col items-center">
+          <div id="badge-step-2" class="w-10 h-10 rounded-full bg-slate-200 text-slate-600 font-bold flex items-center justify-center transition-all">2</div>
+          <span class="text-xs font-semibold mt-2 text-slate-500">Alamat</span>
+        </div>
+        <div class="relative z-10 flex flex-col items-center">
+          <div id="badge-step-3" class="w-10 h-10 rounded-full bg-slate-200 text-slate-600 font-bold flex items-center justify-center transition-all">3</div>
+          <span class="text-xs font-semibold mt-2 text-slate-500">Pekerjaan</span>
+        </div>
+        <div class="relative z-10 flex flex-col items-center">
+          <div id="badge-step-4" class="w-10 h-10 rounded-full bg-slate-200 text-slate-600 font-bold flex items-center justify-center transition-all">4</div>
+          <span class="text-xs font-semibold mt-2 text-slate-500">Kontak</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Container -->
+    <div id="formCard" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-8">
+      <form id="nasabahForm" class="p-6 md:p-8">
+        
+        <!-- HALAMAN 1: IDENTITAS DIRI -->
+        <div id="page-1" class="space-y-4">
+          <h2 class="text-lg font-bold text-slate-800 border-b pb-2 mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-address-card text-red-600"></i> Langkah 1 dari 4: Identitas Diri
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">No KTP (NIK) *</label>
+              <input type="text" id="noKtp" required maxlength="16" placeholder="16 Digit NIK" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nama Sesuai KTP *</label>
+              <input type="text" id="namaKtp" required placeholder="Nama Lengkap" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:outline-none uppercase">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tempat Dikeluarkan ID</label>
+              <input type="text" id="tempatId" placeholder="Kota/Kab Penerbit KTP" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:outline-none uppercase">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tempat Lahir *</label>
+              <input type="text" id="tempatLahir" required placeholder="Kota Lahir" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:outline-none uppercase">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Lahir *</label>
+              <input type="date" id="tglLahir" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Kelamin *</label>
+              <select id="jenisKelamin" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:outline-none">
+                <option value="M">M - Laki-Laki</option>
+                <option value="F">F - Perempuan</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Status Perkawinan *</label>
+              <select id="statusKawin" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:outline-none">
+                <option value="A">A - Belum Menikah</option>
+                <option value="B">B - Menikah</option>
+                <option value="C">C - Duda/Janda</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Agama *</label>
+              <select id="agama" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:outline-none">
+                <option value="ISL">ISL - Islam</option>
+                <option value="CHR">CHR - Kristen</option>
+                <option value="KAT">KAT - Katolik</option>
+                <option value="HIN">HIN - Hindu</option>
+                <option value="BUD">BUD - Buddha</option>
+                <option value="KHO">KHO - Konghucu</option>
+              </select>
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nama Ibu Kandung *</label>
+              <input type="text" id="ibuKandung" required placeholder="Nama Lengkap Ibu Kandung" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:outline-none uppercase">
+            </div>
+          </div>
+        </div>
+
+        <!-- HALAMAN 2: ALAMAT -->
+        <div id="page-2" class="space-y-4 hidden">
+          <h2 class="text-lg font-bold text-slate-800 border-b pb-2 mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-house text-red-600"></i> Langkah 2 dari 4: Alamat Domisili / ID
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="md:col-span-2">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Alamat Lengkap KTP *</label>
+              <textarea id="alamatKtp" rows="2" required placeholder="Jl. Raya No. XX RT/RW" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:outline-none uppercase"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Kelurahan *</label>
+              <input type="text" id="kelurahan" required placeholder="Kelurahan / Desa" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:outline-none uppercase">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Kecamatan *</label>
+              <input type="text" id="kecamatan" required placeholder="Kecamatan" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:outline-none uppercase">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Kota / Kabupaten (Dati II) *</label>
+              <input type="text" id="dati2" required placeholder="Contoh: KABUPATEN BEKASI" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:outline-none uppercase">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Kode Pos *</label>
+              <input type="text" id="kodePos" required maxlength="5" placeholder="5 Digit Kode Pos" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:outline-none">
+            </div>
+          </div>
+        </div>
+
+        <!-- HALAMAN 3: PEKERJAAN & KEUANGAN -->
+        <div id="page-3" class="space-y-4 hidden">
+          <h2 class="text-lg font-bold text-slate-800 border-b pb-2 mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-briefcase text-red-600"></i> Langkah 3 dari 4: Pekerjaan & Keuangan
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Pekerjaan *</label>
+              <select id="pekerjaan" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:outline-none">
+                <option value="PSW - Pegawai Swasta">PSW - Pegawai Swasta</option>
+                <option value="PNS - Pegawai Negeri">PNS - Pegawai Negeri</option>
+                <option value="WIR - Wiraswasta">WIR - Wiraswasta</option>
+                <option value="LAIN - Lainnya">LAIN - Lainnya</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Mulai Bekerja</label>
+              <input type="date" id="tglBekerja" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Jabatan *</label>
+              <select id="jabatan" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:outline-none">
+                <option value="08 - Staff">08 - Staff</option>
+                <option value="07 - Assistant Manager/Kepala Seksi">07 - Assistant Manager/Kepala Seksi</option>
+                <option value="06 - Manager/Kepala Bagian">06 - Manager/Kepala Bagian</option>
+                <option value="02 - Direktur Utama/CEO">02 - Direktur Utama/CEO</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Penghasilan per bulan (jutaan)</label>
+              <input type="number" id="penghasilan" placeholder="Contoh: 5" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Rata-rata Transaksi Perbulan *</label>
+              <select id="rataTrx" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:outline-none">
+                <option value="A - sd. 1 Juta">A - sd. 1 Juta</option>
+                <option value="B - > 1 Juta - 5 Juta">B - > 1 Juta - 5 Juta</option>
+                <option value="C - > 5 Juta - 10 Juta">C - > 5 Juta - 10 Juta</option>
+                <option value="D - > 10 Juta - 25 Juta">D - > 10 Juta - 25 Juta</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">NPWP (Jika ada)</label>
+              <input type="text" id="npwp" placeholder="15 Digit Nomor NPWP" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:outline-none">
+            </div>
+          </div>
+        </div>
+
+        <!-- HALAMAN 4: KONTAK & PERSETUJUAN -->
+        <div id="page-4" class="space-y-4 hidden">
+          <h2 class="text-lg font-bold text-slate-800 border-b pb-2 mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-envelope text-red-600"></i> Langkah 4 dari 4: Kontak & Persetujuan
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">No HP / WhatsApp Karyawan *</label>
+              <input type="tel" id="noHp" required placeholder="08xxxxxxxxxx" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Alamat Email *</label>
+              <input type="email" id="email" required placeholder="nama@email.com" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Persetujuan Promosi Bank *</label>
+              <select id="consentPromosi" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:outline-none">
+                <option value="Y">Y - Ya (Setuju)</option>
+                <option value="N">N - Tidak Setuju</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigasi Tombol Kembali, Lanjut & Submit -->
+        <div class="mt-8 pt-4 border-t flex justify-between items-center">
+          <button type="button" id="btnPrev" onclick="changePage(-1)" class="px-5 py-2.5 bg-slate-200 text-slate-700 text-sm font-semibold rounded-lg hover:bg-slate-300 transition-all invisible">
+            <i class="fa-solid fa-arrow-left mr-1"></i> Kembali
+          </button>
+
+          <button type="button" id="btnNext" onclick="changePage(1)" class="px-6 py-2.5 bg-red-600 text-white text-sm font-semibold rounded-lg hover:bg-red-700 transition-all shadow-md">
+            Lanjut <i class="fa-solid fa-arrow-right ml-1"></i>
+          </button>
+
+          <button type="submit" id="btnSubmit" class="px-6 py-2.5 bg-emerald-600 text-white text-sm font-semibold rounded-lg hover:bg-emerald-700 transition-all shadow-md hidden">
+            <i class="fa-solid fa-paper-plane mr-1"></i> Kirim Pendaftaran
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- PESAN SUKSES SETELAH SUBMIT (ESTIMASI 2 MINGGU) -->
+    <div id="successCard" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 text-center hidden">
+      <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">
+        <i class="fa-solid fa-circle-check"></i>
+      </div>
+      <h3 class="text-2xl font-bold text-slate-800 mb-2">Pendaftaran Berhasil Dikirim!</h3>
+      <p class="text-slate-600 text-sm max-w-lg mx-auto mb-6">
+        Terima kasih telah melengkapi data pendaftaran. Data Anda telah aman tersimpan dalam sistem untuk proses verifikasi.
+      </p>
+      <div class="bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-4 max-w-md mx-auto text-xs text-left mb-6 flex items-start gap-3">
+        <i class="fa-solid fa-clock text-amber-600 text-lg mt-0.5"></i>
+        <div>
+          <strong class="font-bold block text-sm mb-0.5">Estimasi Waktu Proses:</strong>
+          Proses pembukaan dan verifikasi akun membutuhkan waktu <strong>paling lama 2 minggu kerja</strong>. Hasil konfirmasi dan informasi akun akan dikirimkan langsung melalui <strong>email</strong> yang telah Anda daftarkan jika proses berhasil.
+        </div>
+      </div>
+      <button onclick="resetCustomerForm()" class="px-6 py-2.5 bg-red-600 text-white font-semibold text-sm rounded-lg hover:bg-red-700 transition-all">
+        Isi Form Baru
+      </button>
+    </div>
+
+  </main>
+
+  <!-- MODAL ADMIN TERKUNCI (SEVERLESS VERIFICATION) -->
+  <div id="adminModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden px-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-3xl overflow-hidden border border-slate-200">
+      
+      <!-- Header Modal -->
+      <div class="bg-slate-800 text-white px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-user-shield text-red-400 text-lg"></i>
+          <h3 class="font-bold text-base">Panel Admin - Data & Download Excel</h3>
+        </div>
+        <button onclick="closeAdminModal()" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <!-- Form Password Admin -->
+      <div id="adminAuthSection" class="p-8 text-center">
+        <div class="w-12 h-12 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-3 text-xl">
+          <i class="fa-solid fa-key"></i>
+        </div>
+        <h4 class="font-bold text-slate-800 mb-1">Masukkan Password Admin</h4>
+        <p class="text-xs text-slate-500 mb-4">Verifikasi aman diproses langsung via Serverless Backend Vercel.</p>
+        
+        <form onsubmit="verifyAdminPassword(event)" class="max-w-xs mx-auto space-y-3">
+          <input type="password" id="adminPasswordInput" placeholder="Masukkan Password" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg text-center focus:ring-2 focus:ring-red-500 focus:outline-none">
+          <p id="passwordError" class="text-xs text-red-600 font-semibold hidden">Password salah! Silakan coba lagi.</p>
+          <button type="submit" id="btnAdminLogin" class="w-full py-2 bg-red-600 text-white font-bold text-sm rounded-lg hover:bg-red-700 transition-all">
+            Buka Tabel & Download
+          </button>
+        </form>
+      </div>
+
+      <!-- Konten Tabel Admin (Terkunci) -->
+      <div id="adminContentSection" class="p-6 hidden">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-4">
+          <div>
+            <h4 class="font-bold text-slate-800 text-sm">Daftar Data Nasabah Masuk (<span id="totalEntry">0</span>)</h4>
+            <p class="text-xs text-slate-500">Data terkumpul dari pengisian form customer.</p>
+          </div>
+          <button onclick="exportToExcel()" class="w-full md:w-auto px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg shadow transition-all flex items-center justify-center gap-2">
+            <i class="fa-solid fa-file-excel text-base"></i> Unduh File Excel (.xlsx)
+          </button>
+        </div>
+
+        <div class="overflow-x-auto border rounded-lg max-h-72">
+          <table class="w-full text-xs text-left text-slate-600">
+            <thead class="bg-slate-100 text-slate-700 font-bold uppercase border-b sticky top-0">
+              <tr>
+                <th class="px-3 py-2">No</th>
+                <th class="px-3 py-2">No KTP</th>
+                <th class="px-3 py-2">Nama</th>
+                <th class="px-3 py-2">TTL</th>
+                <th class="px-3 py-2">No HP</th>
+                <th class="px-3 py-2">Email</th>
+                <th class="px-3 py-2 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody" class="divide-y">
+              <tr id="emptyRow">
+                <td colspan="7" class="text-center py-6 text-slate-400">Belum ada data nasabah yang masuk.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FOOTER APLIKASI -->
+  <footer class="bg-slate-800 text-slate-300 py-6 border-t border-slate-700 text-xs">
+    <div class="max-w-4xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-4 text-center md:text-left">
+      <div>
+        <p class="font-bold text-white mb-1">Created By Muhamad Sidik Hoiri</p>
+        <p class="text-slate-400">Payroll System - PT Karya Hasil Optima</p>
+      </div>
+      <div class="flex flex-col md:flex-row gap-3 md:gap-6 items-center">
+        <a href="https://portfolio-sidik-7h7s.vercel.app/" target="_blank" rel="noopener noreferrer" class="hover:text-red-400 transition-colors flex items-center gap-1.5">
+          <i class="fa-solid fa-globe"></i> Portfolio Saya
+        </a>
+        <a href="mailto:sidikhoiri@gmail.com" class="hover:text-red-400 transition-colors flex items-center gap-1.5">
+          <i class="fa-solid fa-envelope"></i> sidikhoiri@gmail.com
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    let currentPage = 1;
+    const totalPages = 4;
+    let dataList = [];
+
+    function updatePageUI() {
+      for (let i = 1; i <= totalPages; i++) {
+        const pageEl = document.getElementById(`page-${i}`);
+        if (pageEl) pageEl.classList.add('hidden');
+        
+        const badge = document.getElementById(`badge-step-${i}`);
+        if (badge) {
+          if (i < currentPage) {
+            badge.className = "w-10 h-10 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center shadow-md transition-all";
+            badge.innerHTML = '<i class="fa-solid fa-check"></i>';
+          } else if (i === currentPage) {
+            badge.className = "w-10 h-10 rounded-full bg-red-600 text-white font-bold flex items-center justify-center shadow-md transition-all";
+            badge.innerHTML = i;
+          } else {
+            badge.className = "w-10 h-10 rounded-full bg-slate-200 text-slate-600 font-bold flex items-center justify-center transition-all";
+            badge.innerHTML = i;
+          }
+        }
+      }
+
+      const activePage = document.getElementById(`page-${currentPage}`);
+      if (activePage) activePage.classList.remove('hidden');
+
+      const progressPercent = ((currentPage - 1) / (totalPages - 1)) * 100;
+      const lineProgress = document.getElementById('line-progress');
+      if (lineProgress) lineProgress.style.width = `${progressPercent}%`;
+
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const btnSubmit = document.getElementById('btnSubmit');
+
+      if (btnPrev) btnPrev.classList.toggle('invisible', currentPage === 1);
+
+      if (currentPage === totalPages) {
+        if (btnNext) btnNext.classList.add('hidden');
+        if (btnSubmit) btnSubmit.classList.remove('hidden');
+      } else {
+        if (btnNext) btnNext.classList.remove('hidden');
+        if (btnSubmit) btnSubmit.classList.add('hidden');
+      }
+    }
+
+    function changePage(delta) {
+      if (delta === 1) {
+        const activePage = document.getElementById(`page-${currentPage}`);
+        if (activePage) {
+          const inputs = activePage.querySelectorAll('input[required], select[required], textarea[required]');
+          let valid = true;
+          inputs.forEach(input => {
+            if (!input.checkValidity()) {
+              input.reportValidity();
+              valid = false;
+            }
+          });
+          if (!valid) return;
+        }
+      }
+
+      currentPage += delta;
+      if (currentPage < 1) currentPage = 1;
+      if (currentPage > totalPages) currentPage = totalPages;
+      updatePageUI();
+    }
+
+    function formatDate(val) {
+      return val ? String(val).replace(/-/g, '') : '';
+    }
+
+    document.getElementById('nasabahForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const item = {
+        noKtp: document.getElementById('noKtp').value || '',
+        tempatId: (document.getElementById('tempatId').value || '').toUpperCase(),
+        namaKtp: (document.getElementById('namaKtp').value || '').toUpperCase(),
+        tempatLahir: (document.getElementById('tempatLahir').value || '').toUpperCase(),
+        tglLahir: formatDate(document.getElementById('tglLahir').value),
+        jenisKelamin: document.getElementById('jenisKelamin').value || '',
+        statusKawin: document.getElementById('statusKawin').value || '',
+        agama: document.getElementById('agama').value || '',
+        alamatKtp: (document.getElementById('alamatKtp').value || '').toUpperCase(),
+        kelurahan: (document.getElementById('kelurahan').value || '').toUpperCase(),
+        kecamatan: (document.getElementById('kecamatan').value || '').toUpperCase(),
+        dati2: (document.getElementById('dati2').value || '').toUpperCase(),
+        kodePos: document.getElementById('kodePos').value || '',
+        ibuKandung: (document.getElementById('ibuKandung').value || '').toUpperCase(),
+        pekerjaan: document.getElementById('pekerjaan').value || '',
+        tglBekerja: formatDate(document.getElementById('tglBekerja').value),
+        jabatan: document.getElementById('jabatan').value || '',
+        penghasilan: document.getElementById('penghasilan').value || '',
+        rataTrx: document.getElementById('rataTrx').value || '',
+        noHp: document.getElementById('noHp').value || '',
+        email: document.getElementById('email').value || '',
+        consentPromosi: document.getElementById('consentPromosi').value || '',
+        npwp: document.getElementById('npwp').value || ''
+      };
+
+      dataList.push(item);
+      renderTable();
+      this.reset();
+      
+      document.getElementById('formCard').classList.add('hidden');
+      document.getElementById('progressContainer').classList.add('hidden');
+      document.getElementById('successCard').classList.remove('hidden');
+    });
+
+    function resetCustomerForm() {
+      currentPage = 1;
+      updatePageUI();
+      document.getElementById('formCard').classList.remove('hidden');
+      document.getElementById('progressContainer').classList.remove('hidden');
+      document.getElementById('successCard').classList.add('hidden');
+    }
+
+    function openAdminModal() {
+      document.getElementById('adminModal').classList.remove('hidden');
+    }
+
+    function closeAdminModal() {
+      document.getElementById('adminModal').classList.add('hidden');
+      document.getElementById('adminPasswordInput').value = '';
+      document.getElementById('passwordError').classList.add('hidden');
+    }
+
+    // Panggilan API Serverless Backend Vercel
+    async function verifyAdminPassword(e) {
+      e.preventDefault();
+      const pwd = document.getElementById('adminPasswordInput').value;
+      const btn = document.getElementById('btnAdminLogin');
+      const err = document.getElementById('passwordError');
+
+      btn.disabled = true;
+      btn.innerText = "Memverifikasi...";
+      err.classList.add('hidden');
+
+      try {
+        const response = await fetch('/api/admin-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: pwd })
+        });
+
+        const result = await response.json();
+
+        if (response.ok && result.success) {
+          document.getElementById('adminAuthSection').classList.add('hidden');
+          document.getElementById('adminContentSection').classList.remove('hidden');
+        } else {
+          err.innerText = result.message || "Password salah!";
+          err.classList.remove('hidden');
+        }
+      } catch (error) {
+        err.innerText = "Gagal memproses verifikasi server.";
+        err.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Buka Tabel & Download";
+      }
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('tableBody');
+      const totalSpan = document.getElementById('totalEntry');
+      if (totalSpan) totalSpan.innerText = dataList.length;
+
+      if (!tbody) return;
+
+      if (dataList.length === 0) {
+        tbody.innerHTML = `<tr id="emptyRow"><td colspan="7" class="text-center py-6 text-slate-400">Belum ada data nasabah yang masuk.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = dataList.map((item, index) => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-3 py-2 border-b">${index + 1}</td>
+          <td class="px-3 py-2 border-b font-mono">${item.noKtp}</td>
+          <td class="px-3 py-2 border-b font-semibold">${item.namaKtp}</td>
+          <td class="px-3 py-2 border-b">${item.tempatLahir}, ${item.tglLahir}</td>
+          <td class="px-3 py-2 border-b font-mono">${item.noHp}</td>
+          <td class="px-3 py-2 border-b">${item.email}</td>
+          <td class="px-3 py-2 border-b text-center">
+            <button onclick="deleteRow(${index})" class="text-red-500 hover:text-red-700 font-bold px-2 py-1"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function deleteRow(index) {
+      dataList.splice(index, 1);
+      renderTable();
+    }
+
+    function exportToExcel() {
+      if (dataList.length === 0) {
+        alert("Belum ada data nasabah yang masuk!");
+        return;
+      }
+
+      const headers = [
+        "No Urut", "No KTP", "Tempat dikeluarkan ID", "Nama Sesuai KTP", "Tempat lahir", "Tanggal lahir", 
+        "Jenis kelamin", "Status perkawinan", "Agama", "Alamat ID", "Kelurahan", "Kecamatan", "Dati II", 
+        "Kode Pos", "Nama ibu kandung", "Pekerjaan", "Tgl mulai bekerja", "Jabatan", 
+        "Penghasilan per bulan (dalam jutaan)", "Rata2 trx perbulan (di Bank OCBC NISP)", "No HP Karyawan", 
+        "ALAMAT EMAIL", "ZAKAT (Y/N)", "Persetujuan Penggunaan Data Nasabah untuk Promosi dan Pemasaran", 
+        "No CIF PT", "Nama prefix", "Lokasi Sandi BI", "Hubungan dengan bank", "Hubungan dengan keluarga", 
+        "Kode pekerjaan BI", "Wilayah pelaporan BI", "Jenis rekening", "Produk", "Mata uang produk", 
+        "Kode Cabang", "Kode booking", "Kode MO", "Sumber dana", "Tujuan pembukaan rekening", "kode promosi", 
+        "ID Proposition", "KODE KOMUNITAS", "No CIF Nasabah", "Jenis ID", "Kode Negara", "Kewarganegaraan", 
+        "WNI?", "Alamat saat ini luar negeri", "Jenis alamat saat ini", "Alamat KTP luar negeri", 
+        "Jenis alamat KTP", "Kode alamat", "Mata uang penghasilan", "Alamat pekerjaan luar negeri", 
+        "Jenis debitur", "Golongan nasabah", "Nama perusahaan", "Bidang usaha", "Alamat pekerjaan", 
+        "Kode pos", "Kelurahan", "Kecamatan", "Dati II", "NPWP", "Tempat dikeluarkan NPWP", "Nama NPWP", 
+        "Tgl dikeluarkan NPWP", "ATM", "Gelar sbl nama", "Gelar stl nama", "Tgl dikeluarkan ID", 
+        "Tgl exp ID", "Level Pendidikan", "Kode bisnis unit", "Keterangan", "Reserve rekening", "Nama QQ"
+      ];
+
+      const subHeaders = [
+        "CFSER#", "CFSSNO", "CFYIDP", "CFNA1", "CFYBIP", "CFBIR6", "CFSEX", "CFUIC2", "CFRACE", "CFNA22", 
+        "CF2KEL2", "CF2KEC2", "CF2DT22", "CFZIP2", "CFMOTN", "CFOCCU", "CFESD6", "CFEJCD", "CFINCO", 
+        "CFUIC7", "CFEADD", "EMAIL", "DDFLZT", "ConsentKeyA", "CIFPT", "BIPFIX", "BILOK1", "BIHUB1", 
+        "BIHUB2", "BIJDSN", "BIVLLH", "CFAC01", "CFAC02", "CFAC03", "CFBRNN", "MKTBOK", "MKTOFR", 
+        "DDUIC2", "DDUIC3", "DDPROM", "Prop", "DDKCDE", "CFCIF#", "CFSSCD", "CFCOUN", "CFCITZ", "CFRESD", 
+        "CFFORN1", "CFAPTY1", "CFFORN2", "CFAPTY2", "CFINVC", "CFCURR", "CFFORN3", "BIJNDB", "BIPEMI", 
+        "CFENA1", "CFENIN", "CFNA23", "CFZIP3", "CF2KEL3", "CF2KEC3", "CF2DT23", "NPWP", "CFIEPL", 
+        "CFIDNM", "NISD6", "CFATM", "CFYTIB", "CFYTIA", "CFISD6", "CFIEX6", "CFUIC3", "CFBSCD", 
+        "CFERM1", "CFRSVA", "CFQQN"
+      ];
+
+      const rows = dataList.map((d, index) => [
+        index + 1, d.noKtp, d.tempatId, d.namaKtp, d.tempatLahir, d.tglLahir,
+        d.jenisKelamin, d.statusKawin, d.agama, d.alamatKtp, d.kelurahan, d.kecamatan, d.dati2,
+        d.kodePos, d.ibuKandung, d.pekerjaan, d.tglBekerja, d.jabatan,
+        d.penghasilan, d.rataTrx, d.noHp, d.email, "", d.consentPromosi,
+        "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
+        "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", d.npwp, "", "", "", "", "",
+        "", "", "", "", "", "", "", ""
+      ]);
+
+      const sheetData = [headers, subHeaders, ...rows];
+      const ws = XLSX.utils.aoa_to_sheet(sheetData);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Proposed");
+
+      XLSX.writeFile(wb, "Template_Bulkupload_Hasil_Form.xlsx");
+    }
+
+    updatePageUI();
+  </script>
+</body>
+</html>
